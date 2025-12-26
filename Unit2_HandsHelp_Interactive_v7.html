@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Unit 2 — Hands Help, Hearts Care | منصة مصغّرة (v7)</title>
+<style>
+  :root{ --bg:#f6f7fb; --text:#0b1220; --muted:#475569; --pill:#e2e8f0; --pillActive:#ffe580; --cardShadow:0 8px 20px rgba(0,0,0,.08); --good:#22c55e; --bad:#ef4444; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Tahoma",system-ui,Segoe UI,Arial}
+  header{background:linear-gradient(90deg,#6ee7b7,#60a5fa); color:#03221a; padding:16px 14px; position:sticky; top:0; z-index:30}
+  .headWrap{max-width:1100px;margin:0 auto;display:flex;gap:12px;align-items:center}
+  .brand{width:44px;height:44px;border-radius:14px;background:conic-gradient(from 200deg,#22c55e,#60a5fa,#f59e0b,#a78bfa,#22c55e); box-shadow:0 0 14px rgba(255,255,255,.5)}
+  h1{margin:0;font-size:20px}
+  .teacher{margin-inline-start:auto;background:rgba(255,255,255,.7);padding:6px 10px;border-radius:999px;font-weight:800}
+
+  .container{max-width:1100px;margin:14px auto;padding:0 12px}
+  .lessonGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+  .lessonCard{background:#fff;border-radius:16px;padding:14px;text-align:center;font-weight:900;box-shadow:var(--cardShadow);cursor:pointer;border:1px solid #eef2ff}
+  .lessonCard.active{background:#fde68a}
+  .lessonCard.unit{background:#e0f2fe}
+
+  .tabs{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .tabBtn{background:var(--pill);border:none;border-radius:999px;padding:10px 14px;font-weight:900;cursor:pointer;color:#111827}
+  .tabBtn.active{background:var(--pillActive);}
+
+  .panel{background:#fff;border:1px solid #e5e7eb;border-radius:16px;box-shadow:var(--cardShadow);padding:12px;margin-top:12px}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{border-radius:18px;padding:14px;box-shadow:var(--cardShadow);border:1px solid #eef2ff}
+  .card:nth-child(6n+1){background:#ffd1d1}
+  .card:nth-child(6n+2){background:#ffe1af}
+  .card:nth-child(6n+3){background:#fff4b3}
+  .card:nth-child(6n+4){background:#c9f7dc}
+  .card:nth-child(6n+5){background:#d7ecff}
+  .card:nth-child(6n+6){background:#f3d9ff}
+  .en{font-size:22px;font-weight:900}
+  .ar{margin-top:4px;color:#1f2937}
+  .ex{margin-top:8px;color:#0f172a;opacity:.9}
+  .actions{display:flex;gap:8px;margin-top:10px}
+  .btn{border:none;border-radius:12px;padding:10px 12px;font-weight:900;cursor:pointer}
+  .speak{background:#22c55e;color:#063019}
+  .secondary{background:#dbeafe;color:#0b1220}
+
+  .box{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:14px;padding:12px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .draggable{background:#fde68a;padding:12px;border-radius:12px;text-align:center;font-weight:900;cursor:grab}
+  .dropzone{background:#e2e8f0;padding:12px;border-radius:12px;min-height:52px;border:2px dashed #94a3b8;text-align:center}
+  .dropzone.correct{background:#86efac;border-color:#16a34a}
+
+  .options{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+  .opt{border:none;border-radius:12px;padding:14px;font-weight:900;cursor:pointer;color:#0b1220}
+  .opt:nth-child(1){background:#bae6fd}.opt:nth-child(2){background:#fecdd3}.opt:nth-child(3){background:#fde68a}.opt:nth-child(4){background:#ddd6fe}
+  .opt.correct{outline:4px solid #22c55e}
+  .opt.wrong{outline:4px solid #ef4444; opacity:.75}
+
+  .readingLine{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin-top:8px}
+
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:100}
+  .piece{position:absolute;width:10px;height:14px;animation:fall 1800ms linear forwards}
+  @keyframes fall{to{transform:translateY(100vh) rotate(720deg);opacity:.25}}
+
+  .toolbar{display:flex;gap:8px;margin:8px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="headWrap">
+    <div class="brand"></div>
+    <div>
+      <h1>Unit 2 with Ms English — All‑in‑One Lessons Hub</h1>
+      <small>Prepared by: أ. أسماء محمود الهجرسى</small>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div id="lessonGrid" class="lessonGrid"></div>
+  <div id="tabs" class="tabs"></div>
+  <div id="tabContent"></div>
+</div>
+
+<div class="confetti" id="confetti"></div>
+
+<script>
+// Utility: shuffle array (Fisher-Yates)
+function shuffle(arr){ const a=[...arr]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+// Lessons (same as v6)
+const lessons = [
+  { id:1, title:'Lesson 1: The Warm Bread', vocab:[
+    {en:'overwhelmed', ar:'مُرهَقة/مثقلة', ex:'Sama felt overwhelmed by her schoolwork.'},
+    {en:'slip', ar:'يتدهور/ينخفض', ex:'Her grades began to slip.'},
+    {en:'isolated', ar:'منعزلة', ex:'She felt isolated from her friends.'},
+    {en:'stare', ar:'يحدّق', ex:'She sat by the window, staring at the grey sky.'},
+    {en:'irresistible', ar:'لا يُقاوَم', ex:'The smell of warm bread was irresistible.'},
+    {en:'fade', ar:'يتلاشى', ex:'Her worries began to fade.'},
+    {en:'light up', ar:'يشرق وجهه/يضيء', ex:"Her cousin's face lit up when she helped."},
+    {en:'optimism', ar:'تفاؤل', ex:'Helping others filled her with optimism.'},
+  ], reading:[
+    'Sama had a tough week and felt overwhelmed.',
+    'She sat by the window, staring at the grey sky.',
+    'A kind neighbor brought warm bread with a friendly smile.',
+    'The smell was irresistible and Sama began to relax.',
+    'Her worries started to fade as they talked together.',
+    'Sama helped her cousin later and felt new optimism.'
+  ]},
+  { id:2, title:'Lesson 2: Planting Trees, Growing Myself', vocab:[
+    {en:'community', ar:'مجتمع', ex:'We worked together to help our community.'},
+    {en:'volunteer', ar:'متطوّع', ex:'Ahmed decided to volunteer in the project.'},
+    {en:'transformed', ar:'تغيّر تمامًا (إيجابيًا)', ex:'He felt transformed after the project.'},
+    {en:'saplings', ar:'شتلات', ex:'We planted saplings in the park.'},
+    {en:'support', ar:'دعم', ex:'Good friends always support each other.'},
+    {en:'confidence', ar:'ثقة بالنفس', ex:'His confidence grew day by day.'},
+  ], reading:[
+    'Ahmed joined a tree-planting team in his community.',
+    'The volunteers planted many saplings to make shade.',
+    'An old farmer shared wise words about caring for nature.',
+    'The team worked hard and supported one another.',
+    'Ahmed felt transformed and gained confidence.',
+    'He decided to keep helping his community in the future.'
+  ]},
+  { id:3, title:'Lesson 3: Voluntary work (Grammar)', grammar:true, vocab:[
+    {en:'voluntary work', ar:'عمل تطوعي', ex:'Voluntary work builds social connections.'},
+    {en:'citizens', ar:'مواطنون', ex:'Citizens should respect national laws.'},
+    {en:'recycle', ar:'يُعيد التدوير', ex:'Students must recycle to protect the environment.'},
+    {en:'traffic rules', ar:'قوانين المرور', ex:'Drivers must follow traffic rules.'},
+    {en:'helmet', ar:'خوذة', ex:'You must wear a helmet when riding a bike.'},
+  ], reading:[
+    'Voluntary work teaches responsibility and kindness.',
+    'Students should support their school and community.',
+    'We must follow rules to keep everyone safe.',
+    'Sometimes we have to do things because there is no choice.',
+    "We shouldn't waste water or litter the streets.",
+    'Good citizens try to help others whenever they can.'
+  ], grammarIntro:"نستخدم <b>should/shouldn't</b> للنصيحة، و<b>must/mustn't</b> للواجب/المنع القوي، و<b>have to</b> عندما لا يوجد خيار."},
+  { id:4, title:'Lesson 4: Serving the Community in Times of Danger', vocab:[
+    {en:'rescue', ar:'إنقاذ', ex:'The lifeguard was able to rescue the child.'},
+    {en:'risky', ar:'مُخاطِر/خطِر', ex:'It is risky to enter a burning building.'},
+    {en:'obligation', ar:'واجب/التزام', ex:'We have an obligation to help others.'},
+    {en:'emergency', ar:'حالة طوارئ', ex:'We must act quickly in an emergency.'},
+    {en:'trust', ar:'ثقة/يثق', ex:'We trust our training during danger.'},
+    {en:'protect', ar:'يحمي', ex:'Wearing a helmet can protect you.'},
+  ], reading:[
+    'Radwan works as a brave firefighter in Alexandria.',
+    'His job is more than putting out fires; they rescue people.',
+    'Emergencies require quick action and calm teamwork.',
+    'Firefighters trust their training and equipment.',
+    'Helping others is an obligation that protects hope.',
+    'Radwan is proud to serve his community despite the risk.'
+  ]}
+];
+
+const unitVocabQs = [
+  {stem:'He decided to become a ______ to help poor people.', opts:['volunteer','donor','manager','tourist'], ans:'volunteer'},
+  {stem:'The organization received a generous ______ yesterday.', opts:['donation','celebration','instrument','building'], ans:'donation'},
+  {stem:'Helping others is the main goal of a ______.', opts:['charity','factory','shop','club'], ans:'charity'},
+  {stem:'Our ______ worked together to clean the park.', opts:['community','person','machine','festival'], ans:'community'},
+  {stem:'They started a new ______ to raise funds for the hospital.', opts:['campaign','holiday','food','building'], ans:'campaign'},
+  {stem:"Choose the correct meaning of 'donor'.", opts:['A player','A receiver','A teacher','A person who gives something'], ans:'A person who gives something'},
+  {stem:"The word 'aid' refers to:", opts:['Help or assistance','Punishment','Game','Food only'], ans:'Help or assistance'},
+  {stem:"What does 'fundraising' involve?", opts:['Collecting money for a cause','Spending money','Buying clothes','Playing games'], ans:'Collecting money for a cause'},
+  {stem:"The word 'support' means:", opts:['Help','Ignore','Destroy','Forget'], ans:'Help'},
+  {stem:"The word 'care' means:", opts:['Look after','Harm','Leave','Forget'], ans:'Look after'},
+];
+
+const unitGrammarQs = [
+  {stem:'You —— wear a helmet when riding a bike.', opts:['must','should','could','may'], ans:'must'},
+  {stem:'We —— help people in need.', opts:['should','must','could','might'], ans:'should'},
+  {stem:'You —— join the campaign if you want.', opts:['can','must','should','might'], ans:'can'},
+  {stem:'Volunteers —— follow the safety rules.', opts:['must','could','might','may'], ans:'must'},
+  {stem:'Donors —— support hospitals.', opts:['should','mustn\'t','could','may'], ans:'should'},
+  {stem:'We —— organize a fundraising event next week.', opts:['may','must','should','could'], ans:'should'},
+  {stem:'You —— be proud of helping others.', opts:['shouldn\'t','must','could','might'], ans:'should'},
+  {stem:'Helping others is important; we —— do it regularly.', opts:['must','shouldn\'t','could','might'], ans:'must'},
+  {stem:'You —— contact the manager for more details.', opts:['should','must','could','might'], ans:'should'},
+  {stem:'We —— care for our community.', opts:['have to','should','could','may'], ans:'have to'},
+];
+
+const LESSON_TABS_BASE = ['Vocabulary','Reading','Games'];
+let current = { type:'lesson', id:1, tab:'Vocabulary' };
+
+const lessonGrid = document.getElementById('lessonGrid');
+function renderLessonCards(){
+  lessonGrid.innerHTML='';
+  lessons.forEach(ls=>{
+    const card = document.createElement('div'); card.className='lessonCard'; card.textContent = ls.title; card.onclick=()=>{ current={type:'lesson', id:ls.id, tab:'Vocabulary'}; renderTabs(); renderTabContent(); highlightCards(); };
+    if(current.type==='lesson' && current.id===ls.id) card.classList.add('active');
+    lessonGrid.appendChild(card);
+  });
+  const unit = document.createElement('div'); unit.className='lessonCard unit'; unit.textContent = 'Unit Exam (20 MCQs)'; unit.onclick=()=>{ current={type:'unitExam', id:'unit', tab:null}; renderTabs(); renderTabContent(); highlightCards(); };
+  lessonGrid.appendChild(unit);
+}
+function highlightCards(){ document.querySelectorAll('.lessonCard').forEach((c,i)=>{ const isUnit=c.classList.contains('unit'); if(!isUnit){ const id=lessons[i].id; c.classList.toggle('active', current.type==='lesson' && current.id===id); } else { c.classList.toggle('active', current.type==='unitExam'); } }); }
+
+const tabsWrap = document.getElementById('tabs');
+function renderTabs(){
+  tabsWrap.innerHTML='';
+  if(current.type==='lesson'){
+    const ls = lessons.find(x=>x.id===current.id);
+    const tabs = [...LESSON_TABS_BASE];
+    if(ls.grammar) tabs.splice(1,0,'Grammar');
+    tabs.forEach(name=>{ const b=document.createElement('button'); b.className='tabBtn'; b.textContent=name; b.onclick=()=>{ current.tab=name; renderTabContent(); setActiveTab(); }; tabsWrap.appendChild(b); });
+    current.tab = current.tab || tabs[0]; setActiveTab();
+  } else { const b=document.createElement('button'); b.className='tabBtn active'; b.textContent='Unit Exam'; tabsWrap.appendChild(b); }
+}
+function setActiveTab(){ document.querySelectorAll('.tabBtn').forEach(b=> b.classList.toggle('active', b.textContent===current.tab)); }
+
+const content = document.getElementById('tabContent');
+function renderTabContent(){
+  content.innerHTML='';
+  if(current.type==='unitExam') return renderUnitExam();
+  const ls = lessons.find(x=>x.id===current.id);
+  if(current.tab==='Vocabulary') return renderVocabulary(ls);
+  if(current.tab==='Reading') return renderReading(ls);
+  if(current.tab==='Games') return renderGames(ls);
+  if(current.tab==='Grammar') return renderGrammar(ls);
+}
+
+let voices=[]; function loadVoices(){ voices=speechSynthesis.getVoices(); } window.speechSynthesis.onvoiceschanged=loadVoices; loadVoices();
+function pickBritish(){ const c=(voices||[]).filter(v=>/en-GB|UK|Brit/i.test(v.lang+v.name)); const f=c.find(v=>/Female|Sonia|Hazel|Libby|Serena|Zira|Amy|Emma/i.test(v.name)); return f||c[0]||null; }
+function speak(text, rate=.82){ const u=new SpeechSynthesisUtterance(text); u.rate=rate; u.pitch=1.05; u.lang='en-GB'; const v=pickBritish(); if(v) u.voice=v; speechSynthesis.cancel(); speechSynthesis.speak(u); }
+function cheer(){ const ctx=new (window.AudioContext||window.webkitAudioContext)(); const o=ctx.createOscillator(); const g=ctx.createGain(); o.type='triangle'; o.frequency.value=640; g.gain.value=.06; o.connect(g).connect(ctx.destination); o.start(); setTimeout(()=>o.frequency.value=840,160); setTimeout(()=>o.stop(),360); confetti(); }
+function confetti(){ const c=document.getElementById('confetti'); c.innerHTML=''; for(let i=0;i<40;i++){ const p=document.createElement('div'); p.className='piece'; p.style.left=Math.random()*100+'vw'; p.style.top='-10px'; p.style.background=`hsl(${Math.random()*360},90%,60%)`; p.style.animationDuration=(1200+Math.random()*1200)+'ms'; c.appendChild(p);} setTimeout(()=>c.innerHTML='',2000) }
+
+function renderVocabulary(ls){
+  const p = document.createElement('div'); p.className='panel'; p.innerHTML = '<h2>Vocabulary + Dictation</h2>';
+  const grid = document.createElement('div'); grid.className='cards'; p.appendChild(grid);
+  ls.vocab.forEach(item=>{
+    const card=document.createElement('div'); card.className='card';
+    card.innerHTML=`<div class='en'>${item.en}</div><div class='ar'>${item.ar}</div><div class='ex'><i>${item.ex}</i></div>`;
+    const actions=document.createElement('div'); actions.className='actions';
+    const speakWord=document.createElement('button'); speakWord.className='btn speak'; speakWord.textContent='Pronounce ▶'; speakWord.onclick=()=>speak(item.en, .85);
+    const speakEx=document.createElement('button'); speakEx.className='btn secondary'; speakEx.textContent='Speak Example 🎧'; speakEx.onclick=()=>speak(item.ex, .88);
+    actions.appendChild(speakEx); actions.appendChild(speakWord); card.appendChild(actions);
+    grid.appendChild(card);
+  });
+
+  const dict = document.createElement('div'); dict.className='panel';
+  dict.innerHTML = `<h3>✍️ تسميع الكلمات (بدون نطق مُسبق)</h3><div class='box'>سأعرض المعنى بالعربي فقط؛ اكتبها بالإنجليزية، وسأنطق الكلمة <b>بعد</b> الإجابة الصحيحة.</div>`;
+  const start = document.createElement('button'); start.className='btn speak'; start.textContent='ابدأ التسميع'; dict.appendChild(start);
+  const host = document.createElement('div'); host.className='box'; dict.appendChild(host);
+  let score=0, n=0;
+  start.onclick = ()=>{ score=0; n=0; nextQ(); };
+  function nextQ(){ host.innerHTML=''; const pool=[...ls.vocab]; const q=pool[Math.floor(Math.random()*pool.length)]; n++; const info=document.createElement('div'); info.innerHTML=`<b>المعنى:</b> ${q.ar}`; host.appendChild(info); const inp=document.createElement('input'); inp.type='text'; inp.placeholder='اكتب الكلمة بالإنجليزية هنا'; inp.style.cssText='width:100%;padding:10px;margin-top:8px;border-radius:10px;border:1px solid #cbd5e1;font-size:18px;'; host.appendChild(inp); const check=document.createElement('button'); check.className='btn secondary'; check.textContent='تحقّق'; check.onclick=()=>{ const ok=inp.value.trim().toLowerCase()===q.en.toLowerCase(); if(ok){ score++; cheer(); speak(q.en,.85); } else { alert('الإجابة الصحيحة: '+q.en); } if(n>=8){ host.innerHTML += `<div style='margin-top:8px;font-weight:900;color:#16a34a'>نتيجة التسميع: ${score} / ${n}</div>`; } else { nextQ(); } }; host.appendChild(check); }
+
+  content.appendChild(p); content.appendChild(dict);
+}
+
+function renderReading(ls){ const p=document.createElement('div'); p.className='panel'; p.innerHTML='<h2>Reading — 6 Sentences</h2>'; ls.reading.forEach((line,i)=>{ const row=document.createElement('div'); row.className='readingLine'; row.innerHTML=`<div><b style='color:#2563eb'>جملة ${i+1}:</b> ${line}</div>`; const b=document.createElement('button'); b.className='btn speak'; b.textContent='🔈 British Slow'; b.onclick=()=>speak(line,.82); row.appendChild(b); p.appendChild(row); }); content.appendChild(p); }
+
+function renderGames(ls){ const p=document.createElement('div'); p.className='panel'; p.innerHTML='<h2>Games</h2>'; const box=document.createElement('div'); box.className='box'; box.innerHTML='<h3>مطابقة بالسحب والإفلات</h3>'; const grid=document.createElement('div'); grid.className='grid2'; box.appendChild(grid); const left=document.createElement('div'); const right=document.createElement('div'); grid.appendChild(left); grid.appendChild(right); const shuffled=[...ls.vocab].sort(()=>Math.random()-0.5); shuffled.forEach(v=>{ const d=document.createElement('div'); d.className='draggable'; d.textContent=v.en; d.draggable=true; d.dataset.word=v.en.toLowerCase(); d.ondragstart=e=>e.dataTransfer.setData('text/plain',d.dataset.word); left.appendChild(d); }); ls.vocab.forEach(v=>{ const dz=document.createElement('div'); dz.className='dropzone'; dz.textContent=v.ar; dz.dataset.target=v.en.toLowerCase(); dz.ondragover=e=>e.preventDefault(); dz.ondrop=e=>{ e.preventDefault(); const w=e.dataTransfer.getData('text/plain'); if(w===dz.dataset.target){ dz.classList.add('correct'); dz.textContent+=' ✅'; cheer(); } else { dz.style.borderColor='#ef4444'; setTimeout(()=>dz.style.borderColor='#94a3b8',600); } }; right.appendChild(dz); }); p.appendChild(box);
+  const k=document.createElement('div'); k.className='box'; k.innerHTML='<h3>اختيار من متعدد (أسلوب كاهوت)</h3><div id="kq"></div><div id="kScore" style="font-weight:900;color:#16a34a">النتيجة: 0</div>'; p.appendChild(k); startKahoot();
+  function startKahoot(){ let s=0; next(); function next(){ const host=k.querySelector('#kq'); host.innerHTML=''; const pool=[...ls.vocab]; const q=pool[Math.floor(Math.random()*pool.length)]; const wrongs=pool.filter(x=>x.en!==q.en).sort(()=>Math.random()-0.5).slice(0,3); let options=shuffle([q, ...wrongs]); const stem=document.createElement('div'); stem.textContent=`اختر الكلمة الإنجليزية المناسبة للمعنى: "${q.ar}"`; host.appendChild(stem); const opts=document.createElement('div'); opts.className='options'; host.appendChild(opts); options.forEach(o=>{ const b=document.createElement('button'); b.className='opt'; b.textContent=o.en; b.onclick=()=>{ [...opts.children].forEach(btn=> btn.disabled=true); if(o.en===q.en){ b.classList.add('correct'); s++; k.querySelector('#kScore').textContent='النتيجة: '+s; cheer(); setTimeout(next,800);} else { b.classList.add('wrong'); [...opts.children].forEach(btn=>{ if(btn.textContent===q.en) btn.classList.add('correct'); }); } }; opts.appendChild(b); }); } }
+  content.appendChild(p); }
+
+function renderGrammar(ls){ const p=document.createElement('div'); p.className='panel'; p.innerHTML=`<h2>Grammar — should / must / have to</h2><div>${ls.grammarIntro}</div>`; const q=document.createElement('div'); q.className='box'; p.appendChild(q); grammarPool().forEach(item=>{ const it=document.createElement('div'); it.style.margin='10px 0'; it.innerHTML=`<div>${item.stem}</div>`; const opts=document.createElement('div'); opts.className='options'; it.appendChild(opts); shuffle(item.opts).forEach(o=>{ const b=document.createElement('button'); b.className='opt'; b.textContent=o; b.onclick=()=>{ [...opts.children].forEach(btn=> btn.disabled=true); if(o===item.ans){ b.classList.add('correct'); cheer(); } else { b.classList.add('wrong'); [...opts.children].forEach(btn=>{ if(btn.textContent===item.ans) btn.classList.add('correct'); }); } }; opts.appendChild(b); }); q.appendChild(it); }); content.appendChild(p); }
+function grammarPool(){ return [
+  {stem:"You —— wear a helmet when riding a bike. It's the law.", opts:['must','should','could','may'], ans:'must'},
+  {stem:'Students —— recycle to protect the environment.', opts:['must','might','could','may'], ans:'must'},
+  {stem:"You —— take an umbrella. It's going to rain.", opts:['should','mustn\'t','has to','shouldn\'t'], ans:'should'},
+  {stem:'Drivers —— use their phones while driving.', opts:['mustn\'t','should','have to','must'], ans:'mustn\'t'},
+  {stem:'I —— finish this report by 5 pm. The manager orders us.', opts:['have to','mustn\'t','shouldn\'t','has to'], ans:'have to'},
+]; }
+
+function renderUnitExam(){
+  const p=document.createElement('div'); p.className='panel'; p.innerHTML='<h2>Unit Exam — 20 MCQs (10 كلمات + 10 قواعد)</h2>';
+  const tb=document.createElement('div'); tb.className='toolbar'; p.appendChild(tb);
+  const start=document.createElement('button'); start.className='btn speak'; start.textContent='ابدأ الاختبار'; tb.appendChild(start);
+  const restart=document.createElement('button'); restart.className='btn secondary'; restart.textContent='إعادة الاختبار'; tb.appendChild(restart);
+  const host=document.createElement('div'); host.className='box'; p.appendChild(host); content.appendChild(p);
+
+  let score=0, qn=0, total=20, seq=[];
+  function init(){ score=0; qn=0; seq=shuffle([...unitVocabQs, ...unitGrammarQs]).slice(0,total); host.innerHTML=''; next(); }
+  function next(){ host.innerHTML=''; if(qn>=total){ finish(); return; } const q=seq[qn]; qn++; const stem=document.createElement('div'); stem.innerHTML=`<h4>سؤال ${qn} من ${total}</h4><div>${q.stem}</div>`; host.appendChild(stem); const opts=document.createElement('div'); opts.className='options'; host.appendChild(opts);
+    const shuffledOpts = shuffle(q.opts);
+    shuffledOpts.forEach(o=>{ const b=document.createElement('button'); b.className='opt'; b.textContent=o; b.onclick=()=>{ [...opts.children].forEach(btn=> btn.disabled=true); if(o===q.ans){ score++; b.classList.add('correct'); cheer(); setTimeout(next,800);} else { b.classList.add('wrong'); [...opts.children].forEach(btn=>{ if(btn.textContent===q.ans) btn.classList.add('correct'); }); const tip=document.createElement('div'); tip.style.marginTop='8px'; tip.style.color='#0b1220'; tip.innerHTML=`الإجابة الصحيحة: <b>${q.ans}</b>`; host.appendChild(tip); setTimeout(next,1100);} sc.textContent='النتيجة: '+score+' / '+total; }; opts.appendChild(b); });
+    const sc=document.createElement('div'); sc.style.fontWeight='900'; sc.style.color='var(--good)'; sc.textContent='النتيجة: '+score+' / '+total; host.appendChild(sc);
+  }
+  function finish(){ host.innerHTML += `<div><h3>انتهى الاختبار ✅</h3><div style='font-weight:900;color:var(--good)'>درجتك: ${score} / ${total}</div></div>`; }
+
+  start.onclick=init; restart.onclick=init;
+}
+
+renderLessonCards(); renderTabs(); renderTabContent();
+</script>
+</body>
+</html>
